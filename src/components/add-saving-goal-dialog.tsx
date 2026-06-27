@@ -17,6 +17,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DialogTrigger, // Import DialogTrigger
 } from "@/components/ui/dialog";
 import {
   Form,
@@ -36,7 +37,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import type { SavingGoal, SavingGoalCategory } from "@/types";
 import { formatCurrency, cn } from "@/lib/utils";
@@ -140,6 +140,9 @@ export function AddSavingGoalDialog({
 
   const { watch, setError } = form;
   const currentPercentage = watch('percentageAllocation');
+  const [isStartDatePickerOpen, setIsStartDatePickerOpen] = React.useState(false);
+  const [isTargetDatePickerOpen, setIsTargetDatePickerOpen] = React.useState(false);
+
 
   const maxAllowedPercentage = React.useMemo(() => {
       return Math.max(0, parseFloat((100 - totalAllocatedPercentageToOtherGoals).toFixed(1)));
@@ -375,8 +378,8 @@ export function AddSavingGoalDialog({
                   render={({ field }) => (
                     <FormItem className="flex flex-col">
                       <FormLabel>Start Date</FormLabel>
-                      <Popover>
-                        <PopoverTrigger asChild>
+                       <Dialog open={isStartDatePickerOpen} onOpenChange={setIsStartDatePickerOpen}>
+                        <DialogTrigger asChild>
                           <FormControl>
                             <Button
                               variant={"outline"}
@@ -389,16 +392,22 @@ export function AddSavingGoalDialog({
                               {field.value ? format(field.value, "PPP") : <span>Pick a date</span>}
                             </Button>
                           </FormControl>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0" align="start">
+                        </DialogTrigger>
+                        <DialogContent className="w-auto p-0">
+                          <DialogHeader>
+                            <DialogTitle className="sr-only">Select a start date</DialogTitle>
+                          </DialogHeader>
                           <Calendar
                             mode="single"
                             selected={field.value}
-                            onSelect={field.onChange}
+                            onSelect={(date) => {
+                                field.onChange(date);
+                                setIsStartDatePickerOpen(false);
+                            }}
                             initialFocus
                           />
-                        </PopoverContent>
-                      </Popover>
+                        </DialogContent>
+                      </Dialog>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -409,8 +418,8 @@ export function AddSavingGoalDialog({
                   render={({ field }) => (
                     <FormItem className="flex flex-col">
                       <FormLabel>Target Date</FormLabel>
-                      <Popover>
-                        <PopoverTrigger asChild>
+                      <Dialog open={isTargetDatePickerOpen} onOpenChange={setIsTargetDatePickerOpen}>
+                        <DialogTrigger asChild>
                           <FormControl>
                             <Button
                               variant={"outline"}
@@ -423,19 +432,25 @@ export function AddSavingGoalDialog({
                               {field.value ? format(field.value, "PPP") : <span>Pick a date</span>}
                             </Button>
                           </FormControl>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0" align="start">
-                          <Calendar
+                        </DialogTrigger>
+                        <DialogContent className="w-auto p-0">
+                           <DialogHeader>
+                            <DialogTitle className="sr-only">Select a target date</DialogTitle>
+                           </DialogHeader>
+                           <Calendar
                             mode="single"
                             selected={field.value}
-                            onSelect={field.onChange}
+                            onSelect={(date) => {
+                                field.onChange(date);
+                                setIsTargetDatePickerOpen(false);
+                            }}
                             disabled={(date) =>
                               form.getValues("startDate") ? date < form.getValues("startDate")! : false
                             }
                             initialFocus
                           />
-                        </PopoverContent>
-                      </Popover>
+                        </DialogContent>
+                      </Dialog>
                       <FormMessage />
                     </FormItem>
                   )}

@@ -23,10 +23,12 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
     Select,
@@ -100,6 +102,7 @@ export function AddTransactionSheet({
   const [receiptPreview, setReceiptPreview] = React.useState<string | null>(null);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const [budgetHint, setBudgetHint] = React.useState<BudgetHint | null>(null);
+  const [isDatePickerOpen, setIsDatePickerOpen] = React.useState(false);
 
   const watchedAmount = form.watch("amount");
   const watchedCategory = form.watch("category");
@@ -396,64 +399,62 @@ export function AddTransactionSheet({
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <ScrollArea className="max-h-[250px]">
-                            {watchedType === 'income' && incomeCategories.length > 0 && (
-                                incomeCategories.map((category) => {
-                                   const Icon = getCategoryIconComponent(category.icon);
-                                   return (
-                                     <SelectItem key={category.id} value={category.id}>
-                                       <div className="flex items-center gap-2">
-                                         <Icon className="h-4 w-4 text-muted-foreground" />
-                                         <span>{category.label}</span>
-                                       </div>
-                                     </SelectItem>
-                                   );
-                                 })
-                             )}
-                             {watchedType === 'expense' && (
-                                <>
-                                  {regularExpenseCategories.length > 0 && (
-                                    <SelectGroup>
-                                      <SelectLabel>Expense Categories</SelectLabel>
-                                      {regularExpenseCategories.map((category) => {
-                                        const Icon = getCategoryIconComponent(category.icon);
-                                        return (
-                                          <SelectItem key={category.id} value={category.id}>
-                                            <div className="flex items-center gap-2">
-                                              <Icon className="h-4 w-4 text-muted-foreground" />
-                                              <span>{category.label}</span>
-                                            </div>
-                                          </SelectItem>
-                                        );
-                                      })}
-                                    </SelectGroup>
-                                  )}
-                                  {userSavingGoals.length > 0 && (
-                                    <SelectGroup>
-                                      <SelectLabel>Allocate to Saving Goal (as Expense)</SelectLabel>
-                                      {userSavingGoals.map((goal) => {
-                                         const GoalCatIcon = getCategoryIconComponent(goal.icon);
-                                        return (
-                                          <SelectItem key={goal.id} value={goal.id}>
-                                            <div className="flex items-center gap-2">
-                                              <GoalCatIcon className="h-4 w-4 text-accent" />
-                                              <span>{goal.label}</span>
-                                            </div>
-                                          </SelectItem>
-                                        );
-                                      })}
-                                    </SelectGroup>
-                                  )}
-                                </>
-                             )}
-                             {((watchedType === 'income' && incomeCategories.length === 0) ||
-                               (watchedType === 'expense' && regularExpenseCategories.length === 0 && userSavingGoals.length === 0)
-                             ) && (
-                                  <SelectItem value="no-cat" disabled>
-                                    {watchedType === 'expense' ? 'No categories with active budgets or saving goals' : `No ${watchedType} categories available`}
-                                  </SelectItem>
-                             )}
-                        </ScrollArea>
+                        {watchedType === 'income' && incomeCategories.length > 0 && (
+                            incomeCategories.map((category) => {
+                                const Icon = getCategoryIconComponent(category.icon);
+                                return (
+                                    <SelectItem key={category.id} value={category.id}>
+                                    <div className="flex items-center gap-2">
+                                        <Icon className="h-4 w-4 text-muted-foreground" />
+                                        <span>{category.label}</span>
+                                    </div>
+                                    </SelectItem>
+                                );
+                                })
+                        )}
+                        {watchedType === 'expense' && (
+                            <>
+                            {regularExpenseCategories.length > 0 && (
+                                <SelectGroup>
+                                <SelectLabel>Expense Categories</SelectLabel>
+                                {regularExpenseCategories.map((category) => {
+                                    const Icon = getCategoryIconComponent(category.icon);
+                                    return (
+                                    <SelectItem key={category.id} value={category.id}>
+                                        <div className="flex items-center gap-2">
+                                        <Icon className="h-4 w-4 text-muted-foreground" />
+                                        <span>{category.label}</span>
+                                        </div>
+                                    </SelectItem>
+                                    );
+                                })}
+                                </SelectGroup>
+                            )}
+                            {userSavingGoals.length > 0 && (
+                                <SelectGroup>
+                                <SelectLabel>Allocate to Saving Goal (as Expense)</SelectLabel>
+                                {userSavingGoals.map((goal) => {
+                                    const GoalCatIcon = getCategoryIconComponent(goal.icon);
+                                    return (
+                                    <SelectItem key={goal.id} value={goal.id}>
+                                        <div className="flex items-center gap-2">
+                                        <GoalCatIcon className="h-4 w-4 text-accent" />
+                                        <span>{goal.label}</span>
+                                        </div>
+                                    </SelectItem>
+                                    );
+                                })}
+                                </SelectGroup>
+                            )}
+                            </>
+                        )}
+                        {((watchedType === 'income' && incomeCategories.length === 0) ||
+                            (watchedType === 'expense' && regularExpenseCategories.length === 0 && userSavingGoals.length === 0)
+                        ) && (
+                                <SelectItem value="no-cat" disabled>
+                                {watchedType === 'expense' ? 'No categories with active budgets or saving goals' : `No ${watchedType} categories available`}
+                                </SelectItem>
+                        )}
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -467,8 +468,8 @@ export function AddTransactionSheet({
                 render={({ field }) => (
                   <FormItem className="flex flex-col">
                     <FormLabel>{watchedType === 'income' ? 'Date of Income' : 'Date of Expense'}</FormLabel>
-                    <Popover>
-                      <PopoverTrigger asChild>
+                    <Dialog open={isDatePickerOpen} onOpenChange={setIsDatePickerOpen}>
+                      <DialogTrigger asChild>
                         <FormControl>
                           <Button
                             variant={"outline"}
@@ -485,20 +486,23 @@ export function AddTransactionSheet({
                             )}
                           </Button>
                         </FormControl>
-                      </PopoverTrigger>
-                      <PopoverContent className="w-auto p-0" align="start">
+                      </DialogTrigger>
+                      <DialogContent className="w-auto p-0">
+                        <DialogHeader>
+                            <DialogTitle className="sr-only">Select a date</DialogTitle>
+                        </DialogHeader>
                         <Calendar
                           mode="single"
                           selected={field.value}
                           onSelect={(date) => {
-                            field.onChange(date ?? new Date());
-                            setBudgetHint(null);
+                            field.onChange(date);
+                            setIsDatePickerOpen(false);
                           }}
                           initialFocus
                           disabled={(date) => date > new Date()}
                         />
-                      </PopoverContent>
-                    </Popover>
+                      </DialogContent>
+                    </Dialog>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -583,5 +587,3 @@ export function AddTransactionSheet({
     </Sheet>
   );
 }
-
-    

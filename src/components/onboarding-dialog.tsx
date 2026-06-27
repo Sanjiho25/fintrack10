@@ -81,8 +81,8 @@ const welcomeTourSteps = [
         popover: {
             title: 'Add Transactions',
             description: "Once your income is set, this button will appear. Use it to quickly add new income or expenses.",
-            side: 'top',
-            align: 'end',
+            side: 'top' as any,
+            align: 'end' as any,
         }
     },
     {
@@ -218,7 +218,7 @@ React.useEffect(() => {
     steps: welcomeTourSteps,
     seenTours: appData.seenTours || [],
     onTourEnd: handleTourEnd,
-    condition: isLoaded && user && !appData.seenTours?.includes('welcome-tour'),
+    condition: Boolean(isLoaded && user && !appData.seenTours?.includes('welcome-tour')),
   });
 
   const { monthlyIncome, transactions, budgets, categories, savingGoals, savingGoalCategories, hasSeenOnboarding } = appData;

@@ -196,10 +196,10 @@ export default function Home() {
 
 
 React.useEffect(() => {
-    if (isLoaded) {
-        saveAppData(appData);
+    if (isLoaded && user) {
+        saveAppData(appData, user.uid);
     }
-}, [appData, isLoaded]);
+}, [appData, isLoaded, user]);
 
     React.useEffect(() => {
         // This effect keeps the local state `currentTab` in sync with the URL query param.

@@ -22,10 +22,8 @@ const defaultCategories: AppData['categories'] = [
 
   // Default Expense Categories (Top Level)
   { id: 'groceries', label: 'Groceries', icon: 'ShoppingCart', isDefault: true, isDeletable: true, isIncomeSource: false },
-  { id: 'housing', label: 'Housing', icon: 'Home', isDefault: true, isDeletable: true, isIncomeSource: false },
   { id: 'food', label: 'Food & Dining', icon: 'Utensils', isDefault: true, isDeletable: true, isIncomeSource: false },
   { id: 'transport', label: 'Transport', icon: 'Car', isDefault: true, isDeletable: true, isIncomeSource: false },
-  { id: 'bills', label: 'Bills & Utilities', icon: 'Receipt', isDefault: true, isDeletable: true, isIncomeSource: false }, // Parent Category
   { id: 'clothing', label: 'Clothing', icon: 'Shirt', isDefault: true, isDeletable: true, isIncomeSource: false },
   { id: 'gifts', label: 'Gifts', icon: 'Gift', isDefault: true, isDeletable: true, isIncomeSource: false },
   { id: 'health_wellness_expense', label: 'Health & Wellness', icon: 'HeartPulse', isDefault: true, isDeletable: true, isIncomeSource: false }, // Renamed for clarity
@@ -36,15 +34,8 @@ const defaultCategories: AppData['categories'] = [
   { id: 'other_expense', label: 'Other Expense', icon: 'Archive', isDefault: true, isDeletable: true, isIncomeSource: false },
 
   // Default Expense Sub-Categories
-  { id: 'rent_mortgage', label: 'Rent/Mortgage', icon: 'Home', parentId: 'housing', isDefault: true, isDeletable: true, isIncomeSource: false },
   { id: 'fuel_car', label: 'Fuel/Car Maintenance', icon: 'Fuel', parentId: 'transport', isDefault: true, isDeletable: true, isIncomeSource: false },
-  { id: 'public_transit', label: 'Public Transit', icon: 'Train', parentId: 'transport', isDefault: true, isDeletable: true, isIncomeSource: false },
   { id: 'restaurants_dining', label: 'Restaurants/Dining Out', icon: 'UtensilsCrossed', parentId: 'food', isDefault: true, isDeletable: true, isIncomeSource: false },
-  { id: 'water_bill', label: 'Water Bill', icon: 'Droplet', parentId: 'bills', isDefault: true, isDeletable: true, isIncomeSource: false },
-  { id: 'electric_bill', label: 'Electric Bill', icon: 'Zap', parentId: 'bills', isDefault: true, isDeletable: true, isIncomeSource: false },
-  { id: 'internet_bill', label: 'Internet Bill', icon: 'Wifi', parentId: 'bills', isDefault: true, isDeletable: true, isIncomeSource: false },
-  { id: 'phone_bill', label: 'Phone Bill', icon: 'Smartphone', parentId: 'bills', isDefault: true, isDeletable: true, isIncomeSource: false },
-  { id: 'subscriptions_bills', label: 'Subscriptions', icon: 'Youtube', parentId: 'bills', isDefault: true, isDeletable: true, isIncomeSource: false },
 ];
 
 const defaultSavingGoalCategories: SavingGoalCategory[] = [
@@ -150,9 +141,10 @@ export const loadAppData = (userId: string): AppData => {
         return {...defaultCat}; // If not found in stored, use the default as is
       });
 
-      // Add any custom categories from storedData that are not in defaults
+      // Add any custom categories from storedData that are not in defaults, excluding the removed default categories
+      const excludedIds = ['housing', 'rent_mortgage', 'bills', 'water_bill', 'electric_bill', 'internet_bill', 'phone_bill', 'subscriptions_bills', 'public_transit'];
       mergedData.categories.forEach(storedCat => {
-        if (!finalCategories.some(fc => fc.id === storedCat.id)) {
+        if (!finalCategories.some(fc => fc.id === storedCat.id) && !excludedIds.includes(storedCat.id)) {
             finalCategories.push({
                 ...storedCat, 
                 isDefault: storedCat.isDefault === undefined ? false : storedCat.isDefault, 
@@ -161,7 +153,7 @@ export const loadAppData = (userId: string): AppData => {
             });
         }
       });
-      mergedData.categories = finalCategories.filter(c => c.id !== 'income'); // Remove conceptual 'income' if it exists
+      mergedData.categories = finalCategories.filter(c => c.id !== 'income' && !excludedIds.includes(c.id)); // Remove conceptual 'income' and removed defaults
 
       // Merge default saving goal categories with stored ones robustly
       const finalSavingGoalCategories: SavingGoalCategory[] = defaultSavingGoalCategories.map(defaultSgc => {

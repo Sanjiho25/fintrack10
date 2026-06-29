@@ -39,7 +39,7 @@ export default function BudgetingGuidePage() {
             <section>
               <h2 className="text-lg font-semibold mb-2">2. Track Your Expenses</h2>
               <p className="text-sm text-muted-foreground">
-                Where does your money go? Start logging every expense, big or small, using the "+" button in the app. Categorize them honestly (e.g., Groceries, Food &amp; Dining, Transport, Bills). This helps you see your spending patterns.
+                Where does your money go? Start logging every expense, big or small, using the "+" button in the app. Categorize them honestly (e.g., Groceries, Food &amp; Dining, Transport). This helps you see your spending patterns.
                 Check the 'History' tab to review past transactions.
               </p>
             </section>
@@ -58,7 +58,7 @@ export default function BudgetingGuidePage() {
                 This is where you plan how to spend your income. Based on your goals and past spending, allocate percentages or specific amounts to different categories in the 'Budgets' tab.
               </p>
               <ul className="list-disc list-inside text-sm text-muted-foreground space-y-1 mt-2">
-                <li>Start with essential needs (Housing, Bills, Groceries, Transport).</li>
+                 <li>Start with essential needs (Groceries, Transport).</li>
                 <li>Allocate funds towards your Saving Goals (treat savings like a bill!).</li>
                 <li>Set limits for discretionary spending (Food &amp; Dining, Clothing, Entertainment).</li>
                 <li>Use the percentage method: Assign a percentage of your income to each category (e.g., 50% Needs, 30% Wants, 20% Savings). The app helps calculate the monetary value.</li>

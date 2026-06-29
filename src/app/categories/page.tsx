@@ -10,6 +10,7 @@ import type { AppData, Category } from "@/types";
 import { loadAppData, saveAppData, defaultAppData } from "@/lib/storage";
 import { getCategoryIconComponent } from '@/components/category-icon';
 import { AddCategoryDialog } from "@/components/add-category-dialog";
+import { useAuth } from "@/context/AuthContext";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -34,6 +35,7 @@ import { Badge } from "@/components/ui/badge";
 
 
 export default function CategoriesPage() {
+    const { user } = useAuth();
     const [appData, setAppData] = React.useState<AppData>(defaultAppData);
     const [isLoaded, setIsLoaded] = React.useState(false);
     const [isAddCategoryDialogOpen, setIsAddCategoryDialogOpen] = React.useState(false);
@@ -42,23 +44,25 @@ export default function CategoriesPage() {
     const { toast } = useToast();
 
     React.useEffect(() => {
-        const loadedData = loadAppData();
-        setAppData(loadedData);
-        const initialExpanded: Record<string, boolean> = {};
-         loadedData.categories.forEach(cat => {
-             if (!cat.parentId) {
-                 initialExpanded[cat.id] = true;
-             }
-         });
-        setExpandedCategories(initialExpanded);
-        setIsLoaded(true);
-    }, []);
+        if (user) {
+            const loadedData = loadAppData(user.uid);
+            setAppData(loadedData);
+            const initialExpanded: Record<string, boolean> = {};
+            loadedData.categories.forEach(cat => {
+                if (!cat.parentId) {
+                    initialExpanded[cat.id] = true;
+                }
+            });
+            setExpandedCategories(initialExpanded);
+            setIsLoaded(true);
+        }
+    }, [user]);
 
     React.useEffect(() => {
-        if (isLoaded) {
-            saveAppData(appData);
+        if (isLoaded && user) {
+            saveAppData(appData, user.uid);
         }
-    }, [appData, isLoaded]);
+    }, [appData, isLoaded, user]);
 
     const handleAddOrUpdateCategory = (categoryData: Omit<Category, 'id'> & { id?: string }) => {
         setAppData(prev => {

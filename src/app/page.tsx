@@ -29,6 +29,7 @@ import {
 } from "@/components/ui/select";
 import { getCategoryIconComponent } from '@/components/category-icon';
 import { InsightsView } from "@/components/insights-view";
+import { GeneralTips } from "@/components/general-tips";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
@@ -1388,6 +1389,10 @@ const openEditBudgetDialog = (budgetId: string) => {
                     />
                  </div>
              )}
+
+             <div className="pt-2 animate-fade-in">
+                 <GeneralTips />
+             </div>
          </TabsContent>
 
         {/* Global Transaction FAB (Visible on Home and Transactions tabs) */}
